@@ -1,0 +1,48 @@
+name: Vendor self-hosted assets
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode fonts and vendor MediaPipe
+        run: |
+          set -euo pipefail
+          changed=0
+          if ls fonts/*.woff2.b64 >/dev/null 2>&1; then
+            for f in fonts/*.woff2.b64; do
+              base64 -d "$f" > "${f%.b64}"
+              rm -f "$f"
+            done
+            changed=1
+          fi
+          mkdir -p vendor/mediapipe/wasm models
+          if [ ! -f vendor/mediapipe/wasm/vision_wasm_internal.wasm ] || [ ! -f vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm ]; then
+            tmp=$(mktemp -d)
+            (cd "$tmp" && npm pack @mediapipe/tasks-vision@0.10.3 --silent && tar -xzf mediapipe-tasks-vision-0.10.3.tgz)
+            cp "$tmp"/package/wasm/vision_wasm_internal.wasm vendor/mediapipe/wasm/
+            cp "$tmp"/package/wasm/vision_wasm_nosimd_internal.wasm vendor/mediapipe/wasm/
+            test -f vendor/mediapipe/wasm/vision_wasm_internal.js || cp "$tmp"/package/wasm/vision_wasm_internal.js vendor/mediapipe/wasm/
+            test -f vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js || cp "$tmp"/package/wasm/vision_wasm_nosimd_internal.js vendor/mediapipe/wasm/
+            test -f vendor/mediapipe/vision_bundle.mjs || cp "$tmp"/package/vision_bundle.mjs vendor/mediapipe/
+            changed=1
+          fi
+          if [ ! -f models/hand_landmarker.task ]; then
+            curl -fL --retry 5 -o models/hand_landmarker.task \
+              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+            changed=1
+          fi
+          if [ "$changed" -eq 1 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Add self-hosted MediaPipe, model, and font files"
+            git push
+          else
+            echo "vendor assets already present"
+          fi

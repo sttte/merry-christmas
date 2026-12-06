@@ -1,0 +1,50 @@
+/* Self-hosted, relative to this file. Subset of glyphs used on this page. */
+@font-face{
+  font-family:"Cormorant Garamond";
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url("CormorantGaramond-Medium.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Cormorant Garamond";
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+  src:url("CormorantGaramond-SemiBold.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Cormorant Garamond";
+  font-style:italic;
+  font-weight:500;
+  font-display:swap;
+  src:url("CormorantGaramond-MediumItalic.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Cormorant Garamond";
+  font-style:italic;
+  font-weight:600;
+  font-display:swap;
+  src:url("CormorantGaramond-SemiBoldItalic.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Ma Shan Zheng";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("MaShanZheng-Regular.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Noto Serif SC";
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("NotoSerifSC-Regular.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Noto Serif SC";
+  font-style:normal;
+  font-weight:600;
+  font-display:swap;
+  src:url("NotoSerifSC-SemiBold.woff2") format("woff2");
+}
