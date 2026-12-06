@@ -1,0 +1,49 @@
+name: Vendor aurora assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aurora/**'
+      - '.github/workflows/aurora-vendor.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-vendor
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Decode base64 assets and vendor MediaPipe hands
+        run: |
+          set -euo pipefail
+          cd aurora
+          # asset bundle (fonts, photos, audio, favicon): base64 of a tar.gz, split into parts
+          if ls _bundle/assets.tgz.b64.p* >/dev/null 2>&1; then
+            cat _bundle/assets.tgz.b64.p* | base64 -d | tar -xzf - -C .
+            rm -rf _bundle
+          fi
+          # MediaPipe Hands (legacy solution) from the npm package, same selection as upstream scripts/copy-hands.mjs
+          if [ ! -f mediapipe/hands/hands.js ] || [ ! -f mediapipe/hands/hand_landmark_full.tflite ]; then
+            mkdir -p mediapipe/hands
+            tmp=$(mktemp -d)
+            (cd "$tmp" && npm pack @mediapipe/hands@0.4.1675469240 --silent && tar -xzf mediapipe-hands-0.4.1675469240.tgz)
+            for f in "$tmp"/package/*; do
+              n=$(basename "$f")
+              case "$n" in hands*|*.tflite) cp "$f" mediapipe/hands/ ;; esac
+            done
+          fi
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "aurora: decode assets and vendor MediaPipe hands"
+            for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
+          fi
