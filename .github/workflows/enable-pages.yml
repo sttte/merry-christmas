@@ -17,7 +17,7 @@ jobs:
       - name: Assemble binary assets from base64 parts
         run: |
           set -euo pipefail
-          if [ -d .bin ]; then
+          if [ -f .bin/READY ]; then
             mkdir -p music photos
             if ls .bin/bgm/part*.b64 >/dev/null 2>&1; then
               cat .bin/bgm/part*.b64 | base64 -d > music/bgm.mp3
@@ -40,7 +40,7 @@ jobs:
               git push
             fi
           else
-            echo "no .bin staging dir; binaries already present or not needed"
+            echo "no .bin/READY; skip assemble"
           fi
       - name: Enable GitHub Pages from the main branch root
         env:
